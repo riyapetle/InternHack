@@ -1,0 +1,347 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--fg);
+  --color-primary: var(--fg);
+  --color-primary-foreground: var(--bg);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--fg);
+  --color-muted: var(--secondary);
+  --color-muted-foreground: var(--muted-fg);
+  --color-accent: var(--secondary);
+  --color-accent-foreground: var(--fg);
+  --color-destructive: #ef4444;
+  --color-destructive-foreground: #ffffff;
+  --color-border: var(--border-clr);
+  --color-input: var(--border-clr);
+  --color-ring: var(--fg);
+  --color-card: var(--bg);
+  --color-card-foreground: var(--fg);
+}
+
+:root {
+  --bg: #ffffff;
+  --fg: #030712;
+  --secondary: #f3f4f6;
+  --muted-fg: #6b7280;
+  --border-clr: #e5e7eb;
+  --scrollbar-track: #f3f4f6;
+  --scrollbar-thumb: #a3e635;
+  --scrollbar-thumb-hover: #84cc16;
+
+  /* Engineering / System Design lesson tokens (used by sd lessons) */
+  --eng-font: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --eng-bg: #fafaf9;
+  --eng-bg-subtle: #f5f5f4;
+  --eng-surface: #ffffff;
+  --eng-surface-alt: #fafaf9;
+  --eng-text: #0c0a09;
+  --eng-text-muted: #57534e;
+  --eng-border: #e7e5e4;
+}
+
+.dark {
+  --bg: #030712;
+  --fg: #f9fafb;
+  --secondary: #1f2937;
+  --muted-fg: #9ca3af;
+  --border-clr: #374151;
+  --scrollbar-track: #111827;
+  --scrollbar-thumb: #84cc16;
+  --scrollbar-thumb-hover: #65a30d;
+
+  --eng-bg: #0c0a09;
+  --eng-bg-subtle: #1c1917;
+  --eng-surface: #1c1917;
+  --eng-surface-alt: #292524;
+  --eng-text: #fafaf9;
+  --eng-text-muted: #a8a29e;
+  --eng-border: rgba(255, 255, 255, 0.1);
+}
+
+/* Card surface used by engineering / system-design lessons */
+.card-eng {
+  background: var(--eng-surface);
+  border: 1px solid var(--eng-border);
+  border-radius: 10px;
+}
+
+/* Smooth theme transitions */
+html {
+  transition: color-scheme 0.3s;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  transition: background-color 0.3s, color 0.3s;
+}
+
+html,
+body {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-gutter: stable;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+html::-webkit-scrollbar-track,
+body::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+
+html::-webkit-scrollbar-thumb,
+body::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border: 2px solid var(--scrollbar-track);
+  border-radius: 999px;
+}
+
+html::-webkit-scrollbar-thumb:hover,
+body::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+
+.dark body {
+  background-color: #030712;
+  color: #f3f4f6;
+}
+
+/* Hide scrollbar but keep scrolling */
+@utility no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility h-screen-minus-180 {
+  height: calc(100vh - 180px);
+}
+
+/* Glass card utility */
+.glass {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.dark .glass {
+  background: rgba(17, 24, 39, 0.8);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.glass-dark {
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* Animated gradient border */
+@keyframes border-rotate {
+  0% {
+    --angle: 0deg;
+  }
+
+  100% {
+    --angle: 360deg;
+  }
+}
+
+/* Noise texture overlay */
+.noise::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Gradient text utility */
+.text-gradient {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.dark .text-gradient {
+  background: linear-gradient(135deg, #c7d2fe 0%, #a5b4fc 50%, #818cf8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.text-gradient-accent {
+  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a78bfa 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Luma spin loader */
+@keyframes loaderAnim {
+  0% {
+    inset: 0 35px 35px 0;
+  }
+
+  12.5% {
+    inset: 0 35px 0 0;
+  }
+
+  25% {
+    inset: 35px 35px 0 0;
+  }
+
+  37.5% {
+    inset: 35px 0 0 0;
+  }
+
+  50% {
+    inset: 35px 0 0 35px;
+  }
+
+  62.5% {
+    inset: 0 0 0 35px;
+  }
+
+  75% {
+    inset: 0 0 35px 35px;
+  }
+
+  87.5% {
+    inset: 0 0 35px 0;
+  }
+
+  100% {
+    inset: 0 35px 35px 0;
+  }
+}
+
+/* Proctored test, lock down the page */
+.proctored-test {
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  -webkit-touch-callout: none !important;
+  -webkit-user-drag: none !important;
+}
+
+.proctored-test * {
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+
+.proctored-test img {
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.job-agent-copy-button {
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .job-agent-copy-button {
+    opacity: 0;
+  }
+
+  .job-agent-copy-group:hover .job-agent-copy-button,
+  .job-agent-copy-button:focus-visible {
+    opacity: 1;
+  }
+}
+
+@media print {
+  .proctored-test {
+    display: none !important;
+  }
+
+  /* ATS Print Report Styles */
+  body {
+    background: white;
+    color: #030712;
+  }
+
+  /* Hide navigation and sidebar */
+  nav,
+  aside,
+  .navbar,
+  .sidebar,
+  .student-sidebar {
+    display: none !important;
+  }
+
+  /* Hide print button and other action buttons */
+  .print\:hidden {
+    display: none !important;
+  }
+
+  /* ATS Report section — full width and clean */
+  #ats-print-section {
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Card styling for print */
+  .bg-white.dark\:bg-stone-900,
+  [class*="bg-stone-50"] {
+    background-color: white !important;
+    border-color: #000000 !important;
+  }
+
+  /* Text colors */
+  [class*="text-stone-"],
+  [class*="dark:text-stone-"] {
+    color: #030712 !important;
+  }
+
+  /* Accent colors */
+  .text-lime-600.dark\:text-lime-400 {
+    color: #15803d !important;
+  }
+
+  /* Score circle and chart improvements */
+  [class*="dark:stroke-"] {
+    stroke: #030712 !important;
+  }
+
+  /* Page breaks */
+  .bg-white.dark\:bg-stone-900 {
+    page-break-inside: avoid;
+  }
+
+  /* Hide decorative elements */
+  [aria-hidden="true"] {
+    display: none !important;
+  }
+
+  /* Improve readability */
+  * {
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  /* Header and footer margins */
+  @page {
+    margin: 0.5in;
+  }
+}

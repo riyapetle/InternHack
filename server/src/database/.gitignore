@@ -1,0 +1,14 @@
+node_modules
+# Keep environment variables out of version control
+.env
+
+/generated/prisma
+
+companies
+
+problems
+codejeet-data.ts
+codejeet-data.json
+process-codejeet.ts
+seeds/seed-gsoc-repos.ts
+seeds/seed-roadmap.ts

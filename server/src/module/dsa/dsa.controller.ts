@@ -1,0 +1,302 @@
+import type { Request, Response, NextFunction } from "express";
+import { DsaService } from "./dsa.service.js";
+import { parsePagination } from "../../utils/pagination.utils.js";
+import { syncLeetCodeSolvedProblems } from "./leetcode.service.js";
+
+export class DsaController {
+  constructor(private dsaService: DsaService) {}
+
+  async listTopics(req: Request, res: Response, next: NextFunction) {
+    try {
+      const studentId = req.user?.id;
+      const sheet = req.query.sheet as string | undefined;
+      const difficulty = req.query.difficulty ? (req.query.difficulty as string).split(",") : undefined;
+      const search = req.query.search ? String(req.query.search) : undefined;
+      const topics = await this.dsaService.listTopics(studentId, sheet, difficulty, search);
+      res.json(topics);
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async getTopicBySlug(req: Request, res: Response, next: NextFunction) {
+    try {
+      const slug = req.params.slug as string;
+      const studentId = req.user?.id;
+      const { page, limit } = parsePagination(req, { defaultLimit: 50 });
+      const difficulty = req.query.difficulty as string | undefined;
+      const search = req.query.search as string | undefined;
+      const topic = await this.dsaService.getTopicBySlug(slug, studentId, page, limit, difficulty, search);
+      res.json(topic);
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async getProblemBySlug(req: Request, res: Response, next: NextFunction) {
+    try {
+      const slug = req.params.slug as string;
+      const studentId = req.user?.id;
+      const problem = await this.dsaService.getProblemBySlug(slug, studentId);
+      res.json(problem);
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async toggleProblem(req: Request, res: Response, next: NextFunction) {
+    try {
+      const userId = req.user?.id;
+      if (!userId) { res.status(401).json({ message: "Authentication required" }); return; }
+      const problemId = parseInt(req.params.problemId as string);
+      const result = await this.dsaService.toggleProblem(userId, problemId);
+      res.json(result);
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async updateNotes(req: Request, res: Response, next: NextFunction) {
+    try {
+      const userId = req.user?.id;
+      if (!userId) { res.status(401).json({ message: "Authentication required" }); return; }
+      const problemId = parseInt(req.params.problemId as string);
+      const { notes } = req.body;
+      const result = await this.dsaService.updateNotes(userId, problemId, notes ?? "");
+      res.json(result);
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async toggleBookmark(req: Request, res: Response, next: NextFunction) {
+    try {
+      const userId = req.user?.id;
+      if (!userId) { res.status(401).json({ message: "Authentication required" }); return; }
+      const problemId = parseInt(req.params.problemId as string);
+      const result = await this.dsaService.toggleBookmark(userId, problemId);
+      res.json(result);
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async reportProblem(req: Request, res: Response, next: NextFunction) {
+    try {
+      if (!req.user) {
+        return res.status(401).json({
+          message: "Unauthorized",
+        });
+      }
+
+      const problemId = Number(req.params.problemId);
+
+      if (Number.isNaN(problemId)) {
+        return res.status(400).json({
+          message: "Invalid problem ID",
+        });
+      }
+
+      const { reason, message } = req.body;
+
+      if (!reason) {
+        return res.status(400).json({
+          message: "Reason is required",
+        });
+      }
+
+      const report = await this.dsaService.reportProblem({
+        userId: req.user.id,
+        problemId,
+        reason,
+        message,
+      });
+
+      res.status(201).json(report);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async getBookmarks(req: Request, res: Response, next: NextFunction) {
+    try {
+      const userId = req.user?.id;
+      if (!userId) { res.status(401).json({ message: "Authentication required" }); return; }
+      const bookmarks = await this.dsaService.getBookmarks(userId);
+      res.json(bookmarks);
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async getCompanies(_req: Request, res: Response, next: NextFunction) {
+    try {
+      const companies = await this.dsaService.getCompanies();
+      res.json(companies);
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async getCompanyProblems(req: Request, res: Response, next: NextFunction) {
+    try {
+      const company = req.params.company as string;
+      const studentId = req.user?.id;
+      const { page, limit } = parsePagination(req, { defaultLimit: 50 });
+      const result = await this.dsaService.getCompanyProblems(company, studentId, page, limit);
+      res.json(result);
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async getPatterns(_req: Request, res: Response, next: NextFunction) {
+    try {
+      const patterns = await this.dsaService.getPatterns();
+      res.json(patterns);
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async getPatternProblems(req: Request, res: Response, next: NextFunction) {
+    try {
+      const pattern = req.params.pattern as string;
+      const studentId = req.user?.id;
+      const { page, limit } = parsePagination(req, { defaultLimit: 50 });
+      const result = await this.dsaService.getPatternProblems(pattern, studentId, page, limit);
+      res.json(result);
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async getSheetStats(req: Request, res: Response, next: NextFunction) {
+    try {
+      const studentId = req.user?.id;
+      const stats = await this.dsaService.getSheetStats(studentId);
+      res.json(stats);
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async getMyProgress(req: Request, res: Response, next: NextFunction) {
+    try {
+      const userId = req.user?.id;
+      if (!userId) { res.status(401).json({ message: "Authentication required" }); return; }
+      const progress = await this.dsaService.getMyProgress(userId);
+      res.json(progress);
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async executeCode(req: Request, res: Response, next: NextFunction) {
+    try {
+      const userId = req.user?.id;
+      if (!userId) { res.status(401).json({ message: "Authentication required" }); return; }
+      const problemId = parseInt(req.params.problemId as string);
+      if (isNaN(problemId)) { res.status(400).json({ message: "Invalid problem ID" }); return; }
+      const { language, code } = req.body;
+      const result = await this.dsaService.executeCodeAgainstTestCases(userId, problemId, language, code);
+      res.json(result);
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async getSubmissionHistory(req: Request, res: Response, next: NextFunction) {
+    try {
+      const userId = req.user?.id;
+      if (!userId) { res.status(401).json({ message: "Authentication required" }); return; }
+      const problemId = parseInt(req.params.problemId as string);
+      if (isNaN(problemId)) { res.status(400).json({ message: "Invalid problem ID" }); return; }
+      const history = await this.dsaService.getSubmissionHistory(userId, problemId);
+      res.json(history);
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async syncLeetCode(req: Request, res: Response, next: NextFunction) {
+    try {
+      const userId = req.user?.id;
+      if (!userId) { res.status(401).json({ message: "Authentication required" }); return; }
+      const { leetcodeUsername } = req.body;
+      if (!leetcodeUsername) { res.status(400).json({ message: "LeetCode username is required" }); return; }
+      const result = await syncLeetCodeSolvedProblems(userId, leetcodeUsername);
+      res.json({
+        success: true,
+        message: `Successfully synced ${result.syncedCount} problems from LeetCode.`,
+        data: result,
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async getActivity(req: Request, res: Response, next: NextFunction) {
+    try {
+      const userId = req.user?.id;
+      if (!userId) { res.status(401).json({ message: "Authentication required" }); return; }
+
+      const currentYear = new Date().getUTCFullYear();
+      const year = req.query.year ? parseInt(req.query.year as string, 10) : currentYear;
+      if (!Number.isInteger(year) || year < 1970 || year > currentYear) {
+        res.status(400).json({ message: "Invalid year" });
+        return;
+      }
+
+      const activity = await this.dsaService.getActivity(userId, year);
+
+      if (year < currentYear) {
+        res.setHeader("Cache-Control", "private, max-age=31536000");
+      } else {
+        res.setHeader("Cache-Control", "private, max-age=600");
+      }
+
+      res.json(activity);
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async getDailyProblem(req: Request, res: Response, next: NextFunction) {
+    try {
+      const userId = req.user?.id;
+      const dailyProblem = await this.dsaService.getDailyProblem(userId);
+      res.json(dailyProblem);
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async getUserDsaStreak(req: Request, res: Response, next: NextFunction) {
+    try {
+      const userId = req.user?.id;
+
+      if (!userId) {
+        res.status(401).json({ message: "Authentication required" });
+        return;
+      }
+
+      const streak = await this.dsaService.getUserDsaStreak(userId);
+      res.json(streak);
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async getSimilarProblems(req: Request, res: Response, next: NextFunction) {
+    try {
+      const id = parseInt(req.params.id as string, 10);
+      if (isNaN(id)) { res.status(400).json({ message: "Invalid problem ID" }); return; }
+      const limit = Math.min(Math.max(parseInt(req.query.limit as string, 10) || 3, 1), 10);
+      const data = await this.dsaService.getSimilarProblems(id, limit);
+      res.json(data);
+    } catch (err) {
+      next(err);
+    }
+  }
+}
